@@ -12,6 +12,8 @@
 |---|---|---|
 | 01 | Genesis入門: 積み木を1個掴んで積み、動画に書き出す | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/01_genesis_pick_and_place.ipynb) |
 | 02 | IKで手先を思いどおりに動かす(順運動学・IK・クォータニオン・可到達領域) | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/02_ik_basics.ipynb) |
+| 03 | 掴む・置くを関数にし、指定した積み木を指定した場所へ運ぶ・積む | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/03_pick_and_place_functions.ipynb) |
+| 04 | 言葉の指示をLLM(Gemini)でJSONの手順に変換し、アームを動かす(APIキーが必要) | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/04_llm_to_robot.ipynb) |
 
 ## 実行方法
 
@@ -19,7 +21,7 @@
 2. 「ランタイム」→「ランタイムのタイプを変更」で **T4 GPU** を選ぶ
 3. 上のセルから順に実行する(インストール後に再起動を求められたら、再起動して次のセルから)
 
-編集した内容は「ファイル」→「GitHubにコピーを保存」でこのリポジトリに保存できます。
+編集した内容は、先に GitHub の Branches 画面で作業用ブランチを作り、Colab の「ファイル」→「保存」でそのブランチを選ぶと、このリポジトリに保存できます。
 
 ## 動作確認した環境
 
