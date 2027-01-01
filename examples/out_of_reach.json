@@ -1,0 +1,7 @@
+{
+  "message": "赤を 1.5 m 先に置きます(届かないので、検査で止まる例)",
+  "steps": [
+    {"action": "pick", "block": "red"},
+    {"action": "place", "x": 1.5, "y": 0.0}
+  ]
+}

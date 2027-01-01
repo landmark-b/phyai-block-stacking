@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "block-stacking"
+version = "0.1.0"
+description = "言葉の指示でロボットアームが積み木を掴んで積む Physical AI シミュレーション"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "av",
+    "genesis-world==1.7.0",
+    "google-genai==3.12.0",
+    "numpy",
+    "pillow",
+    "pydantic>=2",
+    "torch",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+block-stacking = "block_stacking.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["simulation: Genesisでロボットを実際に動かすテスト(CPUでは数分かかる)"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = ["notebooks", "colab"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/block_stacking/llm.py" = ["E501"]  # プロンプトの文章
