@@ -14,6 +14,7 @@
 | 02 | IKで手先を思いどおりに動かす(順運動学・IK・クォータニオン・可到達領域) | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/02_ik_basics.ipynb) |
 | 03 | 掴む・置くを関数にし、指定した積み木を指定した場所へ運ぶ・積む | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/03_pick_and_place_functions.ipynb) |
 | 04 | 言葉の指示をLLM(Gemini)でJSONの手順に変換し、アームを動かす(APIキーが必要) | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/04_llm_to_robot.ipynb) |
+| 05 | LLMが出した手順をコードで検査し、危ない指示は動く前に止める。字幕付きのデモ動画も作る(APIキーが必要) | [開く](https://colab.research.google.com/github/landmark-b/phyai-block-stacking/blob/master/notebooks/05_safety_check.ipynb) |
 
 ## 実行方法
 
