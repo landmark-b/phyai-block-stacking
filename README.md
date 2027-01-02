@@ -10,17 +10,17 @@
 
 ```
 「赤を青の上に置いて」
-   │  llm.py         Gemini が手順(JSON)に変換する
-   ▼
+   │
+   ▼  llm.py      Gemini が手順(JSON)に変換する
 pick(red) → place_on(blue)
-   │  safety.py      手順を最後まで検査する。問題があれば、ロボットは1歩も動かない
-   ▼
-   │  skills.py      手順を「掴む・置く・積む」の動きに直す
-   ▼
-   │  simulation.py  IKで関節角を求め、PD制御で腕を、力制御で指を動かす
-   ▼
+   │
+   ▼  safety.py   手順を最後まで検査する。問題があれば、ロボットは1歩も動かない
+   │
+   ▼  robot.py    IKで関節角を求め、PD制御で腕を、力制御で指を動かす
 積み木が動く
 ```
+
+全体は `main.py` がつなぎます。
 
 LLMが決めるのは「何をどの順番でするか」だけです。LLMがいつも正しい手順を出すとは限らないので、動かす前に必ずコードで検査します。
 
@@ -44,22 +44,22 @@ Python 3.12 以上が必要です。GPUがなくても動きますが、時間�
 git clone https://github.com/landmark-b/phyai-block-stacking.git
 cd phyai-block-stacking
 python3 -m venv .venv && source .venv/bin/activate
-bash scripts/setup_colab.sh   # 描画用ライブラリ・日本語フォント(apt)と、このパッケージを入れる
+bash scripts/setup_colab.sh   # 描画用ライブラリ・日本語フォント(apt)と、Pythonのライブラリを入れる
 ```
 
 ### コマンド
 
 ```bash
 # 手順のJSONを検査して実行する(APIキーは不要)
-python -m block_stacking plan examples/stack_three.json --video outputs/stack_three.mp4
-python -m block_stacking plan examples/out_of_reach.json     # 検査で止まる例
+python main.py --plan examples/stack_three.json --video outputs/stack_three.mp4
+python main.py --plan examples/out_of_reach.json     # 検査で止まる例
 
 # 言葉の指示で動かす(Gemini の APIキーが必要)
 export GEMINI_API_KEY=...
-python -m block_stacking run "赤を青の上に置いて" "その上に緑も積んで" --video outputs/command.mp4
+python main.py "赤を青の上に置いて" "その上に緑も積んで" --video outputs/command.mp4
 
 # 字幕付きのデモ動画を作る(Gemini の APIキーが必要)
-python -m block_stacking demo --output outputs/demo.mp4
+python main.py --demo --video outputs/demo.mp4
 ```
 
 ### テスト
@@ -72,22 +72,17 @@ pytest                       # ロボットを実際に動かすテストも含�
 ## 構成
 
 ```
-src/block_stacking/
-  config.py       寸法・範囲・モデル名などの定数
-  plan.py         手順(JSON)の形
-  llm.py          言葉の指示 → 手順(Gemini)
-  safety.py       手順の安全検査
-  simulation.py   Genesisのシーンと、アームの基本動作
-  skills.py       掴む・置く・積む、手順の実行
-  command.py      指示 → 手順 → 検査 → 実行 をつなぐ
-  demo.py         字幕付きデモ動画
-  cli.py          コマンドの入口
-tests/            テスト
-examples/         手順のJSONの例
-colab/            Colabから実行するためのノートブック
-scripts/          環境の準備
-notebooks/        教材のノートブック
-docs/             学習ログ
+main.py      入口。指示 → 手順 → 検査 → 実行 をつなぐ。デモ動画も作る
+llm.py       手順(JSON)の形、プロンプト、Gemini の呼び出し
+safety.py    手順の安全検査
+robot.py     Genesis のシーン、アームの基本の動き、掴む・置く・積む
+
+tests/       テスト
+examples/    手順のJSONの例
+colab/       Colabから main.py を実行するためのノートブック
+scripts/     環境の準備
+notebooks/   教材のノートブック
+docs/        学習ログ
 ```
 
 ## 今の限界
@@ -98,7 +93,7 @@ docs/             学習ログ
 
 ## ノートブック(教材)
 
-運動学とロボットシミュレーターの基礎を、手を動かしながら学べる教材です。01から順に、少しずつこのプロジェクトの機能を作っていきます。`src/` のコードは、ここで作ったものを整理した完成版です。
+運動学とロボットシミュレーターの基礎を、手を動かしながら学べる教材です。01から順に、少しずつこのプロジェクトの機能を作っていきます。`main.py` などのコードは、ここで作ったものを整理した完成版です。
 
 | # | 内容 | Colab |
 |---|---|---|
@@ -120,4 +115,4 @@ docs/             学習ログ
 
 - genesis-world 1.7.0、google-genai 3.12.0、Python 3.12
 - ノートブック: Google Colab(T4 GPU)
-- `src/` のコード: Ubuntu 24.04(CPU、EGL による画面なしの描画)
+- `main.py`: Ubuntu 24.04(CPU、EGL による画面なしの描画)

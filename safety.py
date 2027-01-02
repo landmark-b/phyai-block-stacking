@@ -1,22 +1,16 @@
-"""手順の安全検査。ロボットを動かさずに、状態を頭の中で進めながら調べる"""
+"""手順の安全検査。ロボットを動かさずに、状態を頭の中で進めながら調べる。
 
-from typing import TypedDict
+state は、今の状態を表す辞書:
+    {"holding": None,                                          # 手に持っている積み木。なければ None
+     "on": {"red": "blue", "blue": "floor", "green": "floor"}}  # 何の上にあるか。手の中なら None
+"""
 
-from block_stacking.config import X_RANGE, Y_RANGE
-from block_stacking.plan import Plan, Step
-
-# (手順の番号, 理由)。番号 0 は、LLMが手順を作らずに断ったことを表す
-Problem = tuple[int, str]
-
-
-class State(TypedDict):
-    """積み木と手の状態"""
-
-    holding: str | None  # 手に持っている積み木
-    on: dict[str, str | None]  # 何の上にあるか("floor" か積み木の名前。手の中なら None)
+# 床に置いてよい範囲 [m](境目の6か所で、置いたときのずれが約5mm以内だった範囲)
+X_RANGE = (0.3, 0.7)
+Y_RANGE = (-0.3, 0.3)
 
 
-def block_above(state: State, name: str) -> str | None:
+def block_above(state, name):
     """name の上に載っている積み木の名前(なければ None)"""
     for other, below in state["on"].items():
         if below == name:
@@ -24,19 +18,21 @@ def block_above(state: State, name: str) -> str | None:
     return None
 
 
-def apply_step(state: State, step: Step) -> State:
+def apply_step(state, step):
     """手順を1つ実行し終えたときの状態を計算する(元の state は変えない)"""
-    on = dict(state["on"])
+    new = {"holding": state["holding"], "on": dict(state["on"])}
     if step.action == "pick":
-        on[step.block] = None
-        return {"holding": step.block, "on": on}
+        new["holding"] = step.block
+        new["on"][step.block] = None  # 手の中にあるので、何の上でもない
+    else:
+        name = new["holding"]  # 置くのは、今持っている積み木
+        new["holding"] = None
+        new["on"][name] = step.block if step.action == "place_on" else "floor"
+    return new
 
-    on[state["holding"]] = step.block if step.action == "place_on" else "floor"
-    return {"holding": None, "on": on}
 
-
-def check_step(state: State, step: Step) -> str | None:
-    """この状態で step を実行してよいか調べる。問題があれば理由、なければ None を返す"""
+def check_step(state, step):
+    """問題があれば理由(文字列)、なければ None を返す"""
     if step.action in ("pick", "place_on") and step.block is None:
         return f"{step.action} に block がありません"
     if step.action == "place" and (step.x is None or step.y is None):
@@ -62,11 +58,11 @@ def check_step(state: State, step: Step) -> str | None:
     return None
 
 
-def check_plan(plan: Plan, state: State) -> Problem | None:
-    """手順を最初から順に検査する。問題があれば (手順の番号, 理由)、なければ None を返す"""
+def check_plan(plan, state):
+    """問題があれば (手順の番号, 理由)、なければ None を返す"""
     for i, step in enumerate(plan.steps, 1):
         reason = check_step(state, step)
         if reason:
-            return i, reason
+            return (i, reason)
         state = apply_step(state, step)
     return None

@@ -2,8 +2,8 @@
 
 import pytest
 
-from block_stacking.plan import Plan, Step
-from block_stacking.safety import apply_step, block_above, check_plan, check_step
+from llm import Plan, Step
+from safety import apply_step, block_above, check_plan, check_step
 
 EMPTY = {"holding": None, "on": {"red": "floor", "blue": "floor", "green": "floor"}}  # 何も持っていない
 HOLD = {"holding": "red", "on": {"red": None, "blue": "floor", "green": "floor"}}  # 赤を持っている
