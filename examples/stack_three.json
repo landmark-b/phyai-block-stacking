@@ -1,0 +1,9 @@
+{
+  "message": "緑を青の上に置き、その上に赤を積みます",
+  "steps": [
+    {"action": "pick", "block": "green"},
+    {"action": "place_on", "block": "blue"},
+    {"action": "pick", "block": "red"},
+    {"action": "place_on", "block": "green"}
+  ]
+}
